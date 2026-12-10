@@ -369,6 +369,30 @@ $plan = (string)$booking['payment_plan'];
                 </div>
             </div>
         </div>
+    <?php elseif ($status === 'expired'): ?>
+        <div class="alert alert-danger border-0 rounded-4 shadow-sm p-4 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-danger text-white rounded-circle flex-shrink-0" style="width: 46px; height: 46px;">
+                        <i class="bi bi-alarm-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-danger px-3 py-1 rounded-pill fw-bold mb-1">
+                            ĐÃ HẾT HẠN GIỮ CHỖ (15 PHÚT)
+                        </span>
+                        <h6 class="fw-bold text-dark mb-1">Thời hạn thanh toán cọc cho đơn đặt chỗ này đã kết thúc.</h6>
+                        <p class="small text-muted mb-0">
+                            Ghế trống đã được hệ thống tự động hoàn trả lại cho lịch khởi hành. Bạn có thể gửi lại yêu cầu đặt chỗ mới nếu chuyến đi vẫn còn chỗ trống.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <a href="/services/<?= (int)$booking['service_id'] ?>" class="btn btn-dark rounded-pill px-4 py-2 btn-sm fw-semibold no-print">
+                        <i class="bi bi-arrow-repeat me-1"></i> Đặt Lại Tour Này
+                    </a>
+                </div>
+            </div>
+        </div>
     <?php elseif ($status === 'completed'): ?>
         <div class="alert alert-info border-0 rounded-4 shadow-sm p-4 mb-4 bg-info-subtle bg-opacity-25">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">

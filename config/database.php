@@ -9,4 +9,5 @@ return [
     'user' => getenv('DB_USER') ?: '',
     'password' => getenv('DB_PASS') ?: '',
     'charset' => 'utf8mb4',
+    'timezone' => getenv('DB_TIMEZONE') ?: '+07:00',
 ];

@@ -63,6 +63,10 @@ class Database
         $charset = $this->config['charset'] ?? 'utf8mb4';
         $user = $this->config['user'] ?? 'root';
         $password = $this->config['password'] ?? '';
+        $timezone = (string)($this->config['timezone'] ?? (date('P') ?: '+07:00'));
+        if (!preg_match('/^[+-](?:0\d|1[0-4]):[0-5]\d$/', $timezone)) {
+            $timezone = '+07:00';
+        }
 
         $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
 
@@ -75,6 +79,7 @@ class Database
 
         try {
             $this->pdo = new PDO($dsn, $user, $password, $options);
+            $this->pdo->exec("SET time_zone = '{$timezone}'");
         } catch (PDOException $e) {
             throw new RuntimeException("Database connection failed [{$host}:{$port}/{$dbname}]: " . $e->getMessage(), (int)$e->getCode(), $e);
         }

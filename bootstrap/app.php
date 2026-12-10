@@ -54,6 +54,9 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 
 // 5. Initialize database connection singleton
 if (!empty($config['database'])) {
+    if (empty($config['database']['timezone'])) {
+        $config['database']['timezone'] = date('P') ?: '+07:00';
+    }
     \Core\Database::init($config['database']);
 
     // Keep session user synchronized with latest database state

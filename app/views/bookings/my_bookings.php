@@ -102,6 +102,12 @@
                                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">✅ Đã Xác Nhận</span>
                                 <?php elseif ($bStatus === 'cancelled'): ?>
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">❌ Đã Hủy</span>
+                                <?php elseif ($bStatus === 'expired'): ?>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">⏰ Hết Hạn Giữ Chỗ</span>
+                                <?php elseif ($bStatus === 'rejected'): ?>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">🚫 Host Từ Chối</span>
+                                <?php elseif ($bStatus === 'completed'): ?>
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">🏁 Đã Hoàn Thành</span>
                                 <?php else: ?>
                                     <span class="badge bg-light text-dark border rounded-pill"><?= htmlspecialchars($bStatus) ?></span>
                                 <?php endif; ?>

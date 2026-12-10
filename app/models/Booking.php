@@ -269,28 +269,66 @@ class Booking extends BaseModel
      */
     public function releaseExpiredReservations(): int
     {
-        // 1. Release seats back to schedules
-        $sqlRelease = "
-            UPDATE tbl_service_schedules sch
-            JOIN tbl_bookings b ON sch.id = b.schedule_id
-            SET sch.booked_seats = GREATEST(0, sch.booked_seats - b.participants_count)
-            WHERE b.status = 'awaiting_payment'
-              AND b.payment_expires_at IS NOT NULL
-              AND b.payment_expires_at < NOW(6)
-        ";
-        $this->execute($sqlRelease);
+        $startedTransaction = $this->db->beginTransaction();
 
-        // 2. Mark bookings as expired
-        $sqlExpire = "
-            UPDATE tbl_bookings
-            SET status = 'expired',
-                cancel_reason = 'Hết hạn giữ chỗ 15 phút thanh toán',
-                updated_at = NOW(6)
-            WHERE status = 'awaiting_payment'
-              AND payment_expires_at IS NOT NULL
-              AND payment_expires_at < NOW(6)
-        ";
-        return $this->execute($sqlExpire);
+        try {
+            $expiredRows = $this->fetchAll(
+                "SELECT id, schedule_id, participants_count
+                 FROM tbl_bookings
+                 WHERE status = 'awaiting_payment'
+                   AND payment_expires_at IS NOT NULL
+                   AND payment_expires_at < NOW(6)
+                 FOR UPDATE"
+            );
+
+            if (empty($expiredRows)) {
+                if ($startedTransaction) {
+                    $this->db->commit();
+                }
+                return 0;
+            }
+
+            $seatsBySchedule = [];
+            $bookingIds = [];
+            foreach ($expiredRows as $row) {
+                $bookingIds[] = (int)$row['id'];
+                $schId = (int)$row['schedule_id'];
+                $seatsBySchedule[$schId] = ($seatsBySchedule[$schId] ?? 0) + (int)$row['participants_count'];
+            }
+
+            // 1. Release seats back to schedules
+            foreach ($seatsBySchedule as $schId => $seatsToRelease) {
+                $this->execute(
+                    "UPDATE tbl_service_schedules
+                     SET booked_seats = GREATEST(0, booked_seats - ?)
+                     WHERE id = ?",
+                    [$seatsToRelease, $schId]
+                );
+            }
+
+            // 2. Mark exact locked bookings as expired
+            $placeholders = implode(', ', array_fill(0, count($bookingIds), '?'));
+            $expiredCount = $this->execute(
+                "UPDATE tbl_bookings
+                 SET status = 'expired',
+                     cancel_reason = 'Hết hạn giữ chỗ 15 phút thanh toán',
+                     updated_at = NOW(6)
+                 WHERE id IN ({$placeholders})
+                   AND status = 'awaiting_payment'",
+                $bookingIds
+            );
+
+            if ($startedTransaction) {
+                $this->db->commit();
+            }
+
+            return $expiredCount;
+        } catch (\Throwable $e) {
+            if ($startedTransaction) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /**
