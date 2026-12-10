@@ -155,6 +155,14 @@ class Request
         return $default;
     }
 
+    /**
+     * Return all merged request parameters (query, POST, JSON body, and route params).
+     */
+    public function all(): array
+    {
+        return $this->input();
+    }
+
     public function setRouteParams(array $params): void
     {
         $this->routeParams = $params;

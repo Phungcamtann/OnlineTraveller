@@ -101,15 +101,19 @@ class ScheduleController extends BaseController
     {
         $user = $this->user();
         if (!$user) {
-            $this->json(['success' => false, 'message' => 'Vui lòng đăng nhập.'], 401);
+            if ($request->isAjax() || $request->query('format') === 'json') {
+                $this->json(['success' => false, 'message' => 'Vui lòng đăng nhập.'], 401);
+            } else {
+                $this->redirect('/login');
+            }
             return;
         }
 
         $hostId = (int)$user['id'];
-        $serviceId = (int)$request->post('service_id', 0);
+        $serviceId = (int)$request->input('service_id', 0);
 
         try {
-            $schedule = $this->scheduleService->createSchedule($hostId, $serviceId, $request->all());
+            $schedule = $this->scheduleService->createSchedule($hostId, $serviceId, $request->input());
 
             if ($request->isAjax() || $request->query('format') === 'json') {
                 $this->json([
