@@ -5,6 +5,12 @@ declare(strict_types=1);
 // Copy to local.php (ignored by Git) and override only the values you need.
 // Prefer environment variables. Do not place real secrets in this example.
 return [
+    'app' => [
+        // Use 'development' locally and 'production' on Alwaysdata / live hosting.
+        'env' => 'development',
+        'url' => 'http://localhost:8000',
+        'timezone' => 'Asia/Ho_Chi_Minh',
+    ],
     'database' => [
         'host' => '127.0.0.1',
         'port' => '3306',

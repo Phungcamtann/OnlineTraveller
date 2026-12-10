@@ -88,7 +88,8 @@ $errorMessage = $errorMessage ?? null;
                 Hệ thống đang gặp sự cố gián đoạn tạm thời khi xử lý yêu cầu của bạn. Đội ngũ kỹ thuật đã được thông báo để khắc phục sớm nhất. Vui lòng tải lại trang hoặc quay lại sau ít phút.
             </p>
 
-            <?php if (!empty($errorMessage) && (getenv('APP_ENV') === 'development' || true)): ?>
+            <?php $showErrorDetails = isset($isDev) ? (bool)$isDev : (getenv('APP_ENV') === 'development'); ?>
+            <?php if (!empty($errorMessage) && $showErrorDetails): ?>
                 <div class="text-start p-3 rounded-3 mb-4 small" style="background: rgba(239, 68, 68, 0.08); border: 1px dashed rgba(239, 68, 68, 0.3); color: #dc2626; font-family: monospace; word-break: break-all;">
                     <i class="bi bi-info-circle me-1"></i> Chi tiết sự cố: <?= htmlspecialchars((string)$errorMessage, ENT_QUOTES, 'UTF-8') ?>
                 </div>

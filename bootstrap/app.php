@@ -28,13 +28,19 @@ if (is_file($projectRoot . '/config/local.php')) {
 $timezone = $config['app']['timezone'] ?? 'Asia/Ho_Chi_Minh';
 date_default_timezone_set($timezone);
 
-$env = $config['app']['env'] ?? 'development';
+$env = $config['app']['env'] ?? 'production';
 if ($env === 'development') {
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);
 } else {
     ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    ini_set('log_errors', '1');
+    $logDir = $projectRoot . '/storage/logs';
+    if (is_dir($logDir) && is_writable($logDir)) {
+        ini_set('error_log', $logDir . '/php_errors.log');
+    }
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
 }
 
